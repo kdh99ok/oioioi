@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>학교 앞 맛집 평가</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            background: linear-gradient(to bottom, #fff5f7 0%, #ffe8f0 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        header {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            color: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        .badge-cloud {
+            background: #d4edda;
+            color: #155724;
+        }
+        .badge-local {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .add-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: bold;
+        }
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ffd1dc;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: 'Malgun Gothic', sans-serif;
+        }
+        .search-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #333;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+            transition: all 0.2s;
+            margin-bottom: 15px;
+        }
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(255, 215, 0, 0.4);
+        }
+        .add-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #ff6b9d 0%, #ffa8c5 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.2s;
+            margin-top: 10px;
+        }
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(255, 107, 157, 0.4);
+        }
+        .restaurant-list {
+            display: grid;
+            gap: 20px;
+        }
+        .empty-state {
+            background: white;
+            padding: 60px 20px;
+            border-radius: 12px;
+            text-align: center;
+            color: #999;
+        }
+        .empty-state h2 {
+            margin-bottom: 10px;
+            color: #ff6b9d;
+        }
+        .restaurant-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .restaurant-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .restaurant-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .restaurant-name {
+            font-size: 22px;
+            font-weight: bold;
+            color: #333;
+        }
+        .average-rating {
+            font-size: 24px;
+            color: #ff69b4;
+            font-weight: bold;
+        }
+        .restaurant-info {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        .view-reviews-btn {
+            background: linear-gradient(135deg, #ff6b9d 0%, #ffa8c5 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(255, 107, 157, 0.3);
+        }
+        .view-reviews-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(255, 107, 157, 0.4);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 600px;
+            margin: 50px auto;
+            border-radius: 15px;
+            padding: 30px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .map-modal-content {
+            background: white;
+            width: 90%;
+            max-width: 700px;
+            margin: 50px auto;
+            border-radius: 15px;
+            padding: 30px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .close-btn {
+            float: right;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+        }
+        .close-btn:hover {
+            color: #333;
+        }
+        .stars {
+            font-size: 30px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .star {
+            cursor: pointer;
+            color: #ddd;
+            transition: color 0.2s;
+        }
+        .star:hover, .star.active {
+            color: #ff69b4;
+        }
+        .review-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 15px;
+            font-family: 'Malgun Gothic', sans-serif;
+        }
+        .submit-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #ff6b9d 0%, #ffa8c5 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px rgba(255, 107, 157, 0.3);
+        }
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px rgba(255, 107, 157, 0.4);
+        }
+        .reviews-list {
+            margin-top: 30px;
+        }
+        .review-item {
+            background: linear-gradient(135deg, #fff0f5 0%, #ffe4ec 100%);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #ffd1dc;
+        }
+        .review-rating {
+            color: #ff69b4;
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+        .review-text {
+            color: #333;
+            line-height: 1.5;
+        }
+        .review-date {
+            color: #999;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .no-reviews {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #ff69b4;
+        }
+        #map {
+            width: 100%;
+            height: 400px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        .map-search {
+            margin-bottom: 15px;
+        }
+        .map-search input {
+            width: calc(100% - 100px);
+            padding: 12px 15px;
+            border: 2px solid #ffd1dc;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: 'Malgun Gothic', sans-serif;
+        }
+        .map-search button {
+            width: 90px;
+            padding: 12px;
+            background: linear-gradient(135deg, #ff6b9d 0%, #ffa8c5 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+        .place-list {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+        .place-item {
+            padding: 12px;
+            border: 1px solid #ffd1dc;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .place-item:hover {
+            background: #fff0f5;
+            transform: translateX(5px);
+        }
+        .place-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .place-address {
+            font-size: 13px;
+            color: #666;
+        }
+        .place-phone {
+            font-size: 13px;
+            color: #999;
+            margin-top: 3px;
+        }
+        .select-place-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.2s;
+            margin-top: 15px;
+        }
+        .select-place-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(76, 175, 80, 0.4);
+        }
+        .select-place-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🍕 학교 앞 맛집 평가</h1>
+            <p class="subtitle">친구들과 함께 만드는 맛집 정보!</p>
+            <div id="statusBadge"></div>
+        </header>
+        <div class="add-section">
+            <h2 style="margin-bottom: 20px; color: #333;">🍽️ 음식점 추가하기</h2>
+            <button class="search-btn" onclick="openMapSearch()">🔍 카카오에서 음식점 검색하기</button>
+            <div class="form-group">
+                <label class="form-label">음식점 이름 *</label>
+                <input type="text" id="restaurantName" class="form-input" placeholder="예: 엽기떡볶이">
+            </div>
+            <div class="form-group">
+                <label class="form-label">주소 *</label>
+                <input type="text" id="restaurantAddress" class="form-input" placeholder="예: 학교 정문 앞">
+            </div>
+            <div class="form-group">
+                <label class="form-label">전화번호</label>
+                <input type="text" id="restaurantPhone" class="form-input" placeholder="예: 010-1234-5678">
+            </div>
+            <div class="form-group">
+                <label class="form-label">카테고리 *</label>
+                <input type="text" id="restaurantCategory" class="form-input" placeholder="예: 분식, 한식, 중식, 카페">
+            </div>
+            <button class="add-btn" onclick="addRestaurant()">음식점 추가하기</button>
+        </div>
+        <div class="restaurant-list" id="restaurantList">
+            <div class="loading">초기화 중...</div>
+        </div>
+    </div>
+    <div class="modal" id="mapModal">
+        <div class="map-modal-content">
+            <span class="close-btn" onclick="closeMapModal()">&times;</span>
+            <h2 style="margin-bottom: 20px; color: #333;">🗺️ 음식점 검색</h2>
+            <div class="map-search">
+                <input type="text" id="searchKeyword" placeholder="음식점 이름 입력 (예: 엽기떡볶이)" onkeypress="if(event.key==='Enter') searchPlaces()">
+                <button onclick="searchPlaces()">검색</button>
+            </div>
+            <div id="map"></div>
+            <div class="place-list" id="placesList"></div>
+            <button class="select-place-btn" id="selectPlaceBtn" disabled onclick="selectPlace()">선택한 장소로 입력하기</button>
+        </div>
+    </div>
+    <div class="modal" id="reviewModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle" style="margin-bottom: 20px; color: #333;"></h2>
+            <div class="section-title">⭐ 별점 주기</div>
+            <div class="stars" id="starRating">
+                <span class="star" data-rating="1">★</span>
+                <span class="star" data-rating="2">★</span>
+                <span class="star" data-rating="3">★</span>
+                <span class="star" data-rating="4">★</span>
+                <span class="star" data-rating="5">★</span>
+            </div>
+            <div class="section-title">💬 한줄평 작성</div>
+            <textarea id="reviewText" class="review-input" placeholder="이 음식점에 대한 솔직한 한줄평을 남겨주세요!&#10;예: 떡볶이가 진짜 맛있어요! 치즈 듬뿍 넣어주셔서 좋았어요." rows="4"></textarea>
+            <button class="submit-btn" onclick="submitReview()">평가 등록하기</button>
+            <div class="reviews-list">
+                <div class="section-title">📝 다른 친구들의 평가</div>
+                <div id="reviewsList"></div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/firebase@9.22.0/compat/firebase-app.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/firebase@9.22.0/compat/firebase-database.min.js"></script>
+    <script type="text/javascript" src="//dapi.kakao.com/v2/maps/sdk.js?appkey=3d4a62c7377cf992bde64869264c4c3c&libraries=services&autoload=false"></script>
+    <script>
+        const firebaseConfig = {apiKey:"AIzaSyAY9u0fPwkSxtZnsbgtLsd89G2yQWMGQno",authDomain:"food-review-new-38757.firebaseapp.com",databaseURL:"https://food-review-new-38757-default-rtdb.firebaseio.com",projectId:"food-review-new-38757",storageBucket:"food-review-new-38757.firebasestorage.app",messagingSenderId:"914318304101",appId:"1:914318304101:web:1db35bb6c44f0b4733f78c"};
+        let useFirebase=false,database=null,currentRestaurantId=null,selectedRating=0,map,ps,markers=[],selectedPlace=null,kakaoLoaded=false;
+        
+        kakao.maps.load(function() {
+            kakaoLoaded = true;
+            console.log('카카오 맵 로드 완료');
+        });
+        
+        function getLocalData(e){const t=localStorage.getItem(e);return t?JSON.parse(t):{}}
+        function saveLocalData(e,t){localStorage.setItem(e,JSON.stringify(t))}
+        async function tryInitFirebase(){return new Promise(e=>{const t=setTimeout(()=>{console.log("Firebase 초기화 실패"),e(!1)},5e3);try{if(void 0===firebase)return clearTimeout(t),void e(!1);firebase.initializeApp(firebaseConfig),database=firebase.database(),database.ref(".info/connected").once("value",a=>{clearTimeout(t),e(!0===a.val())},()=>{clearTimeout(t),e(!1)})}catch(a){clearTimeout(t),e(!1)}})}
+        window.addEventListener("load",async function(){useFirebase=await tryInitFirebase();const e=document.getElementById("statusBadge");useFirebase?(e.innerHTML='<span class="status-badge badge-cloud">☁️ 클라우드 모드 - 친구들과 실시간 공유</span>',console.log("Firebase 연결 성공")):(e.innerHTML='<span class="status-badge badge-local">💾 로컬 모드 - 내 컴퓨터에 저장</span>',console.log("로컬 저장소 모드")),loadRestaurants()});
+        
+        function openMapSearch(){
+            if (!kakaoLoaded) {
+                alert('카카오 지도를 로딩 중입니다. 잠시 후 다시 시도해주세요!');
+                return;
+            }
+            document.getElementById("mapModal").style.display="block";
+            setTimeout(()=>{
+                if(!map){
+                    const e=document.getElementById("map");
+                    const t={center:new kakao.maps.LatLng(36.8065,127.1522),level:3};
+                    map=new kakao.maps.Map(e,t);
+                    ps=new kakao.maps.services.Places();
+                }
+            },100);
+        }
+        
+        function closeMapModal(){document.getElementById("mapModal").style.display="none",selectedPlace=null,document.getElementById("placesList").innerHTML="",document.getElementById("selectPlaceBtn").disabled=!0}
+        function searchPlaces(){const e=document.getElementById("searchKeyword").value.trim();e?(markers.forEach(e=>e.setMap(null)),markers=[],ps.keywordSearch(e,placesSearchCB)):alert("검색어를 입력해주세요!")}
+        function placesSearchCB(e,t){t===kakao.maps.services.Status.OK?displayPlaces(e):t===kakao.maps.services.Status.ZERO_RESULT?alert("검색 결과가 없습니다."):alert("검색 중 오류가 발생했습니다.")}
+        function displayPlaces(e){const t=document.getElementById("placesList");t.innerHTML="";const a=new kakao.maps.LatLngBounds;e.forEach((e,s)=>{const n=new kakao.maps.LatLng(e.y,e.x),l=new kakao.maps.Marker({position:n});l.setMap(map),markers.push(l),a.extend(n);const r=document.createElement("div");r.className="place-item",r.innerHTML=`<div class="place-name">${s+1}. ${e.place_name}</div><div class="place-address">${e.address_name}</div><div class="place-phone">${e.phone||"전화번호 정보 없음"}</div>`,r.onclick=()=>{selectedPlace=e,document.getElementById("selectPlaceBtn").disabled=!1,document.querySelectorAll(".place-item").forEach(e=>{e.style.background=""}),r.style.background="#fff0f5",map.setCenter(n)},t.appendChild(r)}),map.setBounds(a)}
+        function selectPlace(){selectedPlace&&(document.getElementById("restaurantName").value=selectedPlace.place_name,document.getElementById("restaurantAddress").value=selectedPlace.address_name,document.getElementById("restaurantPhone").value=selectedPlace.phone||"",document.getElementById("restaurantCategory").value=selectedPlace.category_name.split(">").pop().trim(),closeMapModal(),alert("정보가 자동으로 입력되었습니다! 확인 후 추가 버튼을 눌러주세요."))}
+        function addRestaurant(){const e=document.getElementById("restaurantName").value.trim(),t=document.getElementById("restaurantAddress").value.trim(),a=document.getElementById("restaurantPhone").value.trim()||"정보 없음",s=document.getElementById("restaurantCategory").value.trim();if(!e)return void alert("음식점 이름을 입력해주세요!");if(!t)return void alert("주소를 입력해주세요!");if(!s)return void alert("카테고리를 입력해주세요!");const n={name:e,address:t,phone:a,category:s};if(useFirebase)database.ref("restaurants").orderByChild("name").equalTo(e).once("value",t=>{t.exists()?alert("이미 등록된 음식점입니다!"):database.ref("restaurants").push(n).then(()=>{alert("음식점이 추가되었습니다! 🎉"),clearForm()})});else{const t=getLocalData("restaurants");if(Object.values(t).some(t=>t.name===e))return void alert("이미 등록된 음식점입니다!");const a="restaurant_"+Date.now();t[a]=n,saveLocalData("restaurants",t),alert("음식점이 추가되었습니다! 🎉"),clearForm(),loadRestaurants()}}
+        function clearForm(){document.getElementById("restaurantName").value="",document.getElementById("restaurantAddress").value="",document.getElementById("restaurantPhone").value="",document.getElementById("restaurantCategory").value=""}
+        function loadRestaurants(){const e=document.getElementById("restaurantList");if(useFirebase)database.ref("restaurants").on("value",t=>{if(e.innerHTML="",!t.exists())return void showEmptyState(e);t.forEach(t=>{renderRestaurantCard(e,t.key,t.val())})});else{const t=getLocalData("restaurants");e.innerHTML="";const a=Object.keys(t);0===a.length?showEmptyState(e):a.forEach(a=>{renderRestaurantCard(e,a,t[a])})}}
+        function showEmptyState(e){e.innerHTML='<div class="empty-state"><h2>아직 등록된 음식점이 없어요</h2><p>위 양식에서 음식점을 추가해보세요!</p></div>'}
+        function renderRestaurantCard(e,t,a){calculateAverage(t,s=>{const n=document.createElement("div");n.className="restaurant-card",n.onclick=()=>openModal(t,a),n.innerHTML=`<div class="restaurant-header"><div class="restaurant-name">${a.name}</div><div class="average-rating">${s>0?"⭐ "+s:"평가 없음"}</div></div><div class="restaurant-info">📍 ${a.address} | 📞 ${a.phone} | 🍽️ ${a.category}</div><button class="view-reviews-btn" onclick="event.stopPropagation(); openModal('${t}', ${JSON.stringify(a).replace(/"/g,"&quot;")})">평가 보기 및 작성</button>`,e.appendChild(n)})}
+        function calculateAverage(e,t){if(useFirebase)database.ref("reviews/"+e).once("value",e=>{if(!e.exists())return void t(0);let a=0,s=0;e.forEach(e=>{a+=e.val().rating,s++}),t((a/s).toFixed(1))});else{const a=getLocalData("reviews")[e]||[];if(0===a.length)return void t(0);const s=a.reduce((e,t)=>e+t.rating,0);t((s/a.length).toFixed(1))}}
+        function openModal(e,t){currentRestaurantId=e,document.getElementById("modalTitle").textContent=t.name,document.getElementById("reviewModal").style.display="block",document.getElementById("reviewText").value="",selectedRating=0,document.querySelectorAll(".star").forEach(e=>{e.classList.remove("active")}),displayReviews(e)}
+        function closeModal(){document.getElementById("reviewModal").style.display="none"}
+        document.querySelectorAll(".star").forEach(e=>{e.addEventListener("click",function(){selectedRating=parseInt(this.dataset.rating),document.querySelectorAll(".star").forEach(e=>e.classList.remove("active"));for(let e=0;e<selectedRating;e++)document.querySelectorAll(".star")[e].classList.add("active")})});
+        function submitReview(){const e=document.getElementById("reviewText").value.trim();if(0===selectedRating)return void alert("별점을 선택해주세요!");if(""===e)return void alert("한줄평을 작성해주세요!");const t={rating:selectedRating,text:e,date:new Date().toLocaleDateString("ko-KR"),timestamp:Date.now()};if(useFirebase)database.ref("reviews/"+currentRestaurantId).push(t).then(()=>{alert("평가가 등록되었습니다! 🎉"),resetForm(),displayReviews(currentRestaurantId)});else{const e=getLocalData("reviews");e[currentRestaurantId]||(e[currentRestaurantId]=[]),e[currentRestaurantId].unshift(t),saveLocalData("reviews",e),alert("평가가 등록되었습니다! 🎉"),resetForm(),displayReviews(currentRestaurantId),loadRestaurants()}}
+        function resetForm(){document.getElementById("reviewText").value="",selectedRating=0,document.querySelectorAll(".star").forEach(e=>e.classList.remove("active"))}
+        function displayReviews(e){const t=document.getElementById("reviewsList");t.innerHTML='<div class="loading">로딩 중...</div>',useFirebase?database.ref("reviews/"+e).orderByChild("timestamp").once("value",e=>{renderReviews(t,e)}):renderReviewsLocal(t,getLocalData("reviews")[e]||[])}
+        function renderReviews(e,t){if(!t.exists())return void(e.innerHTML='<div class="no-reviews">아직 평가가 없습니다. 첫 번째 평가를 남겨보세요!</div>');e.innerHTML="";const a=[];t.forEach(e=>a.push(e.val())),a.reverse().forEach(t=>addReviewItem(e,t))}
+        function renderReviewsLocal(e,t){0===t.length?e.innerHTML='<div class="no-reviews">아직 평가가 없습니다. 첫 번째 평가를 남겨보세요!</div>':(e.innerHTML="",t.forEach(t=>addReviewItem(e,t)))}
+        function addReviewItem(e,t){const a=document.createElement("div");a.className="review-item";const s="⭐".repeat(t.rating);a.innerHTML=`<div class="review-rating">${s} (${t.rating}점)</div><div class="review-text">${t.text}</div><div class="review-date">${t.date}</div>`,e.appendChild(a)}
+        window.onclick=function(e){const t=document.getElementById("reviewModal");e.target===t&&closeModal()};
+    </script>
+</body> 
+</html>
